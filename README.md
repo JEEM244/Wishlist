@@ -1,38 +1,60 @@
 # Wishlist
 
-Wishlist es una web personal para guardar productos, organizarlos en categorías y colecciones, consultar sus fichas y compartir referencias. La identidad visual usa una base gris/plata, temas adaptables y animaciones moderadas.
+Wishlist es una página personal para guardar productos, organizarlos en categorías y colecciones, consultar sus fichas y compartir productos mediante enlaces.
 
-## Estado de esta primera entrega
+## Sin cuentas y sin base de datos
 
-La interfaz inicial ya permite:
+Wishlist funciona como una aplicación estática:
 
-- Explorar un catálogo de ejemplo y cambiar entre tema oscuro y claro.
-- Buscar por nombre, categoría, tienda y descripción.
-- Filtrar por estado y prioridad, y ordenar por precio o fecha.
-- Abrir fichas con galería, ampliación de imagen, precios, envío, tienda, especificaciones y notas personales.
-- Cambiar estado y prioridad manualmente.
+- No tiene registro, inicio de sesión ni perfiles.
+- No necesita backend, API ni base de datos.
+- Guarda los cambios en el almacenamiento local del navegador (`localStorage`).
+- Permite exportar la lista a un archivo JSON y restaurarla en otro navegador.
+- Los enlaces compartidos incluyen la información pública de un producto en el propio enlace. Las notas personales no se incluyen.
+
+**Importante:** los datos de `localStorage` solo existen en ese navegador y dispositivo. No se sincronizan automáticamente con otros equipos ni con los datos de otros visitantes. Los enlaces de productos son una forma de compartir una ficha concreta, no un catálogo central sincronizado. La información incluida en un enlace compartido puede verla cualquier persona que tenga ese enlace; no incluyas datos privados en la ficha pública.
+
+## Funciones de la primera versión
+
+- Catálogo con búsqueda, categorías, filtros y ordenamiento.
+- Colecciones de ejemplo.
+- Fichas de productos con galería, zoom, precios, envío, tienda, especificaciones y notas.
+- Prioridad manual y estados.
 - Agregar y eliminar productos.
-- Ver colecciones de ejemplo.
-- Compartir una referencia mediante las opciones del navegador.
+- Tema claro y oscuro.
+- Diseño adaptable con animaciones moderadas.
+- Respaldo y restauración manual mediante JSON.
 
-**Importante:** esta primera versión es una demostración local. Los cambios se guardan en el almacenamiento del navegador actual; todavía no se sincronizan entre dispositivos ni visitantes. Los productos iniciales y sus precios son datos de ejemplo, no cotizaciones verificadas. La importación automática, cuentas, privacidad real, API CRUD y persistencia SQL se desarrollarán en siguientes etapas.
+Los productos y precios precargados son ejemplos, no cotizaciones verificadas. Las fotos de ejemplo se cargan desde Unsplash; las imágenes agregadas mediante URL también deben seguir disponibles en su sitio de origen.
 
 ## Tecnologías
 
-- React 19 + TypeScript + Vite 8.
-- Tailwind CSS 4 y CSS propio para el sistema visual.
-- Motion para las transiciones.
-- ASP.NET Core sobre .NET 10 LTS.
-- Entity Framework Core 10 y SQL Server como persistencia prevista.
+- React + TypeScript + Vite.
+- Tailwind CSS y CSS personalizado.
+- Motion para transiciones.
+- Lucide para iconos.
+- GitHub Pages para publicación estática gratuita del repositorio público.
 
 ## Ejecutar localmente
 
-Consulta [docs/getting-started.md](docs/getting-started.md).
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-## Publicación en un solo sitio ASP.NET
+Para compilar:
 
-El script `scripts/publish-frontend.ps1` instala dependencias, compila React y copia `frontend/dist` a `backend/Wishlist.Api/wwwroot`. Después se puede publicar el proyecto ASP.NET Core. Esto mantiene el frontend y la API bajo el mismo sitio.
+```powershell
+npm run build
+```
 
-## Decisiones y limitaciones del alojamiento gratuito
+## Publicación
 
-Consulta [docs/technical-decisions.md](docs/technical-decisions.md). El plan gratuito considerado tiene límites de recursos y no debe tratarse como alojamiento de producción garantizado. Antes de publicar hay que confirmar las condiciones vigentes del proveedor, solicitar HTTPS y configurar secretos mediante variables de entorno.
+El workflow `.github/workflows/deploy.yml` compila el frontend y lo publica en GitHub Pages cada vez que se actualiza `main`.
+
+Para habilitarlo la primera vez, abre **Settings → Pages → Build and deployment → Source** y selecciona **GitHub Actions**. La dirección del proyecto será:
+
+`https://jeem244.github.io/Wishlist/`
+
+El repositorio y la página publicada son públicos. GitHub Pages está disponible en repositorios públicos con GitHub Free; revisa sus límites y condiciones antes de usarlo para otros fines. Consulta [los límites oficiales](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
