@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, ChevronDown, Clock3,
+  ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, ChevronDown, Clock3, Download,
   CircleHelp, Filter, Heart, Layers3, LayoutGrid, ListFilter, Menu, Moon,
   MoreHorizontal, Plus, Search, Share2, ShieldCheck, SlidersHorizontal,
-  Sparkles, Sun, Trash2, X, ZoomIn
+  Sparkles, Sun, Trash2, Upload, X, ZoomIn
 } from "lucide-react";
 
 type Status = "pending" | "owned" | "discarded";
@@ -32,10 +32,41 @@ const collections:Collection[] = [
 const categories=["Todo","Tecnología","Maker","Fotografía","Estilo"];
 const storageKey="wishlist.products.v1";
 const price=(value:number)=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(value);
-const statusLabel:Record<Status,string>={pending:"Pendiente",owned:"Conseguido",discarded:"Descartado"};
 const discount=(p:Product)=>p.originalPrice&&p.originalPrice>p.price?Math.round((1-p.price/p.originalPrice)*100):0;
 
-function readProducts():Product[]{try{const raw=localStorage.getItem(storageKey);return raw?JSON.parse(raw) as Product[]:seed;}catch{return seed;}}
+function isProduct(value:unknown):value is Product {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.id === "string" && typeof item.title === "string" &&
+    typeof item.category === "string" && typeof item.store === "string" &&
+    typeof item.price === "number" && Number.isFinite(item.price) &&
+    typeof item.shipping === "string" && typeof item.url === "string" &&
+    typeof item.description === "string" && typeof item.notes === "string" &&
+    Array.isArray(item.specs) && item.specs.every((entry) => typeof entry === "string") &&
+    Array.isArray(item.images) && item.images.every((entry) => typeof entry === "string") &&
+    Array.isArray(item.collections) && item.collections.every((entry) => typeof entry === "string") &&
+    ["low","medium","high"].includes(String(item.priority)) &&
+    ["pending","owned","discarded"].includes(String(item.status)) &&
+    ["silver","blue","olive","rose"].includes(String(item.accent)) &&
+    typeof item.added === "string";
+}
+
+function readProducts():Product[]{
+  try {
+    const raw=localStorage.getItem(storageKey);
+    if(!raw) return seed;
+    const parsed:unknown=JSON.parse(raw);
+    return Array.isArray(parsed)&&parsed.every(isProduct)?parsed:seed;
+  } catch { return seed; }
+}
+
+function encodeSharedProduct(product:Product):string {
+  const publicProduct={...product,notes:"",collections:[],status:"pending" as Status,priority:"medium" as Priority,featured:false};
+  const bytes=new TextEncoder().encode(JSON.stringify(publicProduct));
+  let binary="";
+  bytes.forEach((byte)=>{binary+=String.fromCharCode(byte);});
+  return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+}
 function ProductVisual({product,className=""}:{product:Product;className?:string}){
   return <div className={`product-image product-image--${product.accent} ${className}`}>{product.images[0]?<img src={product.images[0]} alt={product.title} loading="lazy" onError={e=>{e.currentTarget.style.display="none";}}/>:<Sparkles size={30}/>}<span className="image-index">{String(product.images.length).padStart(2,"0")} IMG</span></div>;
 }
@@ -50,7 +81,28 @@ export default function App(){
   const [zoom,setZoom]=useState(false); const [adding,setAdding]=useState(false); const [managing,setManaging]=useState(false);
   const [dark,setDark]=useState(true); const [mobileMenu,setMobileMenu]=useState(false); const [toast,setToast]=useState("");
   useEffect(()=>{localStorage.setItem(storageKey,JSON.stringify(products));},[products]);
-  useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";},[dark]);
+  useEffect(()=>{
+    document.documentElement.dataset.theme=dark?"dark":"light";
+  },[dark]);
+  useEffect(()=>{
+    const prefix="#producto=";
+    if(!location.hash.startsWith(prefix)) return;
+    try {
+      const encoded=location.hash.slice(prefix.length).replace(/-/g,"+").replace(/_/g,"/");
+      const padded=encoded+"=".repeat((4-encoded.length%4)%4);
+      const binary=atob(padded);
+      const bytes=Uint8Array.from(binary,(character)=>character.charCodeAt(0));
+      const parsed:unknown=JSON.parse(new TextDecoder().decode(bytes));
+      if(!isProduct(parsed)) throw new Error("Producto no válido");
+      const shared={...parsed,notes:"",collections:[],status:"pending" as Status,priority:"medium" as Priority};
+      setProducts((current)=>[shared,...current.filter((product)=>product.id!==shared.id)]);
+      setSelectedId(shared.id);
+      history.replaceState(null,"",location.pathname+location.search);
+    } catch {
+      setToast("El enlace de producto no es válido");
+      history.replaceState(null,"",location.pathname+location.search);
+    }
+  },[]);
   useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(""),2600);return()=>window.clearTimeout(t);},[toast]);
   const selected=products.find(p=>p.id===selectedId)??null;
   const featured=products.find(p=>p.featured)??products[0];
@@ -66,12 +118,54 @@ export default function App(){
   const update=(id:string,changes:Partial<Product>)=>setProducts(old=>old.map(p=>p.id===id?{...p,...changes}:p));
   const open=(id:string)=>{setSelectedId(id);setImageIndex(0);setZoom(false);};
   const close=()=>{setSelectedId(null);setZoom(false);};
-  async function share(p:Product){const url=`${location.origin}${location.pathname}#${p.id}`;try{if(navigator.share)await navigator.share({title:p.title,text:"Mira este producto de mi Wishlist.",url});else if(navigator.clipboard){await navigator.clipboard.writeText(url);setToast("Enlace copiado");}else setToast("No se pudo copiar el enlace en este navegador");}catch{/* Se cerró el diálogo de compartir. */}}
+  async function share(p:Product){
+    const encoded=encodeSharedProduct(p);
+    const url=`${location.origin}${location.pathname}#producto=${encoded}`;
+    try {
+      if(navigator.share) await navigator.share({title:p.title,text:"Mira este producto de mi Wishlist.",url});
+      else if(navigator.clipboard){await navigator.clipboard.writeText(url);setToast("Enlace de producto copiado");}
+      else setToast("Este navegador no permite copiar el enlace automáticamente");
+    } catch { /* Se cerró el diálogo de compartir. */ }
+  }
   function addProduct(event:FormEvent<HTMLFormElement>){
     event.preventDefault();const f=new FormData(event.currentTarget);const image=String(f.get("image")??"").trim();
     const p:Product={id:crypto.randomUUID?.()??String(Date.now()),title:String(f.get("title")??"").trim(),category:String(f.get("category")),store:String(f.get("store")??"").trim()||"Tienda por confirmar",price:Number(f.get("price")??0),originalPrice:Number(f.get("originalPrice")??0)||undefined,shipping:String(f.get("shipping")??"").trim()||"Por confirmar",url:String(f.get("url")??"").trim(),description:String(f.get("description")??"").trim(),specs:[],notes:"",priority:f.get("priority") as Priority,status:"pending",added:new Date().toISOString(),images:image?[image]:[],collections:[],accent:"silver"};
     setProducts(old=>[p,...old]);setCategory("Todo");setCollection(null);setView("catalog");setAdding(false);setToast("Producto agregado");open(p.id);
   }
+  function exportBackup(){
+    const backup={app:"Wishlist",version:1,exportedAt:new Date().toISOString(),products};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+    const href=URL.createObjectURL(blob);
+    const anchor=document.createElement("a");
+    anchor.href=href;
+    anchor.download=`wishlist-respaldo-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(href);
+    setToast("Respaldo JSON descargado");
+  }
+
+  async function importBackup(file:File|undefined){
+    if(!file) return;
+    if(file.size>10*1024*1024){setToast("El archivo supera el límite de 10 MB");return;}
+    try {
+      const parsed:unknown=JSON.parse(await file.text());
+      const entries=Array.isArray(parsed)
+        ? parsed
+        : parsed&&typeof parsed==="object"&&"products" in parsed
+          ? parsed.products
+          : null;
+      if(!Array.isArray(entries)||!entries.every(isProduct)) throw new Error("Formato no válido");
+      setProducts(entries);
+      setSelectedId(null);
+      setManaging(false);
+      setToast(`Respaldo restaurado: ${entries.length} productos`);
+    } catch {
+      setToast("No se pudo leer el respaldo. Usa un JSON exportado desde Wishlist.");
+    }
+  }
+
   function reset(){localStorage.removeItem(storageKey);setProducts(seed);setManaging(false);setToast("Se restauraron los ejemplos");}
 
   return <div className="app-shell">
@@ -81,7 +175,7 @@ export default function App(){
       <div className="top-actions"><label className="global-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar en Wishlist..." aria-label="Buscar productos"/><kbd>⌘ K</kbd></label><button className="icon-button theme-switch" onClick={()=>setDark(v=>!v)} aria-label="Cambiar tema">{dark?<Sun size={17}/>:<Moon size={17}/>}</button><button className="manage-button" onClick={()=>setManaging(true)}><SlidersHorizontal size={15}/><span>Administrar</span></button><button className="icon-button mobile-menu-button" onClick={()=>setMobileMenu(v=>!v)} aria-label="Menú"><Menu size={19}/></button></div>
     </header>
     {mobileMenu&&<div className="mobile-nav"><button onClick={()=>{setView("catalog");setMobileMenu(false);}}>Explorar catálogo</button><button onClick={()=>{setView("collections");setMobileMenu(false);}}>Colecciones</button><button onClick={()=>{setManaging(true);setMobileMenu(false);}}>Administrar</button></div>}
-    <div className="demo-strip"><span className="demo-dot"/><b>Vista de demostración</b><span className="demo-divider">/</span>Los cambios se guardan en este navegador<button onClick={()=>setManaging(true)}>Detalles <ArrowUpRight size={12}/></button></div>
+    <div className="demo-strip"><span className="demo-dot"/><b>Modo local</b><span className="demo-divider">/</span>Sin cuenta ni servidor · Guardado en este navegador<button onClick={()=>setManaging(true)}>Respaldos <ArrowUpRight size={12}/></button></div>
 
     <div className="page-layout">
       <aside className="sidebar">
@@ -139,7 +233,7 @@ export default function App(){
         {selected.specs.length>0&&<div className="specifications"><h3>Detalles y especificaciones</h3>{selected.specs.map(s=><div key={s}><Check size={14}/>{s}</div>)}</div>}
         <label className="notes-field"><span>NOTAS PERSONALES</span><textarea value={selected.notes} onChange={e=>update(selected.id,{notes:e.target.value})} placeholder="¿Por qué te interesa? ¿Qué debes comparar?" rows={3}/></label>
         <div className="detail-actions"><button className="primary-button" onClick={()=>selected.url?window.open(selected.url,"_blank","noopener,noreferrer"):setToast("Agrega el enlace de compra desde el panel de administración")}>Ver tienda <ArrowUpRight size={16}/></button><button className="outline-button" onClick={()=>void share(selected)}><Share2 size={15}/> Compartir</button></div>
-        <div className="privacy-note"><ShieldCheck size={15}/><span>Ficha de demostración. La privacidad y los permisos se conectarán al sistema de cuentas del backend.</span></div>
+        <div className="privacy-note"><ShieldCheck size={15}/><span>Enlace compartible: los datos del producto viajan en el enlace. Tus notas personales no se incluyen.</span></div>
       </div></div>
     </motion.section></motion.div>}</AnimatePresence>
 
@@ -153,7 +247,14 @@ export default function App(){
       <div className="stats-row"><div><span>PRODUCTOS</span><strong>{products.length}</strong></div><div><span>PENDIENTES</span><strong>{pending}</strong></div><div><span>VALOR EN LISTA</span><strong>{price(total)}</strong></div></div>
       <div className="manage-list-heading"><h3>Productos guardados</h3><button className="outline-button" onClick={()=>{setManaging(false);setAdding(true);}}><Plus size={15}/> Agregar</button></div>
       <div className="manage-list">{products.map(p=><div className="manage-row" key={p.id}><div className="manage-thumb">{p.images[0]&&<img src={p.images[0]} alt=""/>}</div><div className="manage-product"><strong>{p.title}</strong><span>{p.category} · {price(p.price)}</span></div><select aria-label={`Estado de ${p.title}`} value={p.status} onChange={e=>update(p.id,{status:e.target.value as Status})}><option value="pending">Pendiente</option><option value="owned">Conseguido</option><option value="discarded">Descartado</option></select><button className="icon-button danger-button" onClick={()=>{setProducts(old=>old.filter(x=>x.id!==p.id));if(selectedId===p.id)close();}} aria-label={`Eliminar ${p.title}`}><Trash2 size={15}/></button></div>)}</div>
-      <div className="manage-footer"><p>Los datos viven en este navegador; no hay cuenta ni sincronización con otros dispositivos todavía.</p><button className="text-button reset-button" onClick={reset}>Restaurar datos de ejemplo</button></div>
+      <div className="manage-footer">
+        <p>No hay cuentas ni base de datos. Todo queda en este navegador. Descarga un respaldo JSON para mover tus productos a otro dispositivo o recuperarlos después.</p>
+        <div className="backup-actions">
+          <button className="outline-button" onClick={exportBackup}><Download size={14}/> Exportar respaldo</button>
+          <label className="outline-button backup-upload"><Upload size={14}/> Restaurar JSON<input type="file" accept=".json,application/json" onChange={(event)=>{void importBackup(event.currentTarget.files?.[0]);event.currentTarget.value="";}} /></label>
+          <button className="text-button reset-button" onClick={reset}>Restaurar ejemplos</button>
+        </div>
+      </div>
     </motion.div></motion.div>}</AnimatePresence>
     <AnimatePresence>{toast&&<motion.div className="toast-message" initial={{y:18,opacity:0}} animate={{y:0,opacity:1}} exit={{y:12,opacity:0}}><Check size={16}/>{toast}</motion.div>}</AnimatePresence>
   </div>;
