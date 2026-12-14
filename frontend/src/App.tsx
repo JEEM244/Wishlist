@@ -89,7 +89,7 @@ function ProductScene({product}:{product:Product}){
   const theme=productTheme(product);
   const scene=sceneDefinitions[theme];
   if(!scene) return null;
-  const base=import.meta.env.BASE_URL;
+  const base=window.location.pathname.startsWith("/Wishlist/")?"/Wishlist/":"/";
   return <span className={`product-scene product-scene--${theme}`} aria-hidden="true">
     {scene.assets.map((asset,index)=><img
       key={`${asset.file}-${asset.role}-${index}`}
