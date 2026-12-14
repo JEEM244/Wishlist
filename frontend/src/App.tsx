@@ -46,16 +46,82 @@ const price=(value:number)=>new Intl.NumberFormat("es-MX",{style:"currency",curr
 const discount=(p:Product)=>p.originalPrice&&p.originalPrice>p.price?Math.round((1-p.price/p.originalPrice)*100):0;
 
 function productTheme(p:Product):string {
-  const id=p.id.toLowerCase();
-  const title=p.title.toLowerCase();
-  if(id.includes("fan")||title.includes("gamer")||title.includes("ventilador")) return "gaming";
-  if(id.includes("cable")||title.includes("usb")||title.includes("cable")) return "connect";
-  if(p.category==="Maker"||title.includes("rfid")||title.includes("arduino")) return "maker";
-  if(p.category==="Escritorios"||title.includes("escritorio")) return "workspace";
-  if(p.category==="Lectura"||title.includes("libro")||title.includes("moby")||title.includes("jurassic")||title.includes("macario")) return "library";
-  if(p.category==="Iluminación"||title.includes("luz led")||title.includes("lámpara")) return "glow";
-  if(p.category==="Entrenamiento"||title.includes("gym")||title.includes("barra")) return "training";
-  return "studio";
+  const themes:Record<string,string>={
+    "fan-laptop":"gaming-fan",
+    "cable-usb-zcgo":"usb-cable",
+    "kit-rfid-r3":"maker-lab",
+    "desk-l":"desk-marble",
+    "desk-manhattan":"desk-compact",
+    "jurassic-park":"dinosaur-park",
+    "macario":"forest-book",
+    "dinosaurios":"prehistoric",
+    "luz-lectura-timer":"reading-light",
+    "luz-clip-360":"clip-light",
+    "moby-dick":"whale",
+    "barra-gym":"strength",
+    "sobre-felicidad":"stoic",
+    "arte-razon":"philosophy",
+    "fin-ansiedad":"calm"
+  };
+  return themes[p.id]??"studio";
+}
+
+function ProductScene({product}:{product:Product}){
+  const theme=productTheme(product);
+  return <span className={`product-scene product-scene--${theme}`} aria-hidden="true">
+    {theme==="whale"&&<>
+      <span className="scene-stars"/><span className="scene-water scene-water--one"/><span className="scene-water scene-water--two"/>
+      <svg className="scene-art scene-whale" viewBox="0 0 220 130">
+        <path className="whale-tail" d="M43 72 C25 61 18 45 8 39 C13 57 20 69 35 77 C19 83 11 96 7 109 C25 98 40 91 53 89"/>
+        <path className="whale-body" d="M37 73 C56 48 100 39 146 48 C165 52 179 48 193 37 C190 50 181 60 171 67 C183 70 197 71 212 67 C198 80 181 86 161 83 C135 103 82 105 52 91 C43 87 38 81 37 73Z"/>
+        <path className="whale-fin" d="M105 87 C113 95 126 104 141 106 C133 94 126 86 117 81Z"/>
+        <path className="whale-eye" d="M174 61a2.5 2.5 0 1 0 .1 0"/>
+        <path className="whale-water" d="M76 48 Q86 31 98 25 M90 47 Q101 35 109 31"/>
+      </svg>
+      <i className="scene-bubble bubble-one"/><i className="scene-bubble bubble-two"/><i className="scene-bubble bubble-three"/>
+      <span className="scene-caption">NORTH ATLANTIC · 1851</span>
+    </>}
+    {theme==="gaming-fan"&&<>
+      <span className="scene-grid"/><svg className="scene-art scene-fans" viewBox="0 0 240 130">
+        {[55,120,185].map((x)=><g key={x} transform={`translate(${x} 65)`}><circle r="31" className="fan-ring"/><g className="fan-rotor"><path d="M0 -5 C-7 -20 -4 -28 3 -26 C12 -20 9 -9 4 -2Z M5 0 C20 -7 28 -4 26 3 C20 12 9 9 2 4Z M0 5 C7 20 4 28 -3 26 C-12 20 -9 9 -4 2Z M-5 0 C-20 7 -28 4 -26 -3 C-20 -12 -9 -9 -2 -4Z" className="fan-blades"/></g><circle r="5" className="fan-hub"/></g>)}
+      </svg><span className="scene-caption">COOLING SYSTEM · 6 FANS</span>
+    </>}
+    {theme==="usb-cable"&&<>
+      <svg className="scene-art scene-cable" viewBox="0 0 300 130"><path className="cable-path" d="M-10 104 C35 104 25 24 90 24 S145 112 200 88 S250 19 310 29"/><path className="cable-highlight" d="M-10 104 C35 104 25 24 90 24 S145 112 200 88 S250 19 310 29"/><circle className="electric-pulse" r="5"><animateMotion dur="3.5s" repeatCount="indefinite" path="M-10 104 C35 104 25 24 90 24 S145 112 200 88 S250 19 310 29"/></circle></svg>
+      <span className="scene-spark spark-one">＋</span><span className="scene-spark spark-two">＋</span><span className="scene-caption">USB 3.0 · DATA LINK</span>
+    </>}
+    {theme==="maker-lab"&&<>
+      <svg className="scene-art scene-circuit" viewBox="0 0 300 150"><path d="M5 30H65V65H120V20H190 M22 130H88V100H145V130H270 M150 65H225V92H295 M70 5V30 M225 92V145 M190 20V5 M120 65V90" className="circuit-trace"/>{[[65,30],[120,65],[190,20],[88,100],[145,130],[225,92],[270,130]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="4" className="circuit-node" style={{animationDelay:`${i*.25}s`}}/>)}</svg><span className="scene-caption">MAKER LAB · PROTOTYPE 01</span>
+    </>}
+    {(theme==="desk-marble"||theme==="desk-compact")&&<>
+      <svg className="scene-art scene-desk" viewBox="0 0 280 140"><path d="M20 58H258L245 73H33Z M45 73V125 M230 73V125 M78 73V112 M202 73V112" className="desk-lines"/><path d="M177 58V22L195 10L212 22V58 M194 10V3" className="desk-lamp-line"/><path d="M180 28L208 28L232 58H168Z" className="desk-light"/></svg><span className="scene-caption">{theme==="desk-marble"?"STUDIO · MARBLE FINISH":"WORKSPACE · COMPACT SERIES"}</span>
+    </>}
+    {theme==="dinosaur-park"&&<>
+      <svg className="scene-art scene-dino" viewBox="0 0 260 150"><path className="dino-silhouette" d="M87 112L97 90L91 65L104 43L127 37L138 24L150 31L157 48L179 55L194 72L187 81L170 75L160 90L166 122L153 122L145 92L125 92L119 124L105 124L109 89L96 104Z"/><path className="dino-tail" d="M96 69L53 48L20 55L56 64L91 86Z"/><path className="jungle-leaf" d="M0 120Q35 75 72 118Q33 106 0 120 M205 15Q238 32 255 4Q248 39 205 15"/></svg><span className="scene-mist"/><span className="scene-caption">ISLA NUBLAR · RESTRICTED AREA</span>
+    </>}
+    {theme==="forest-book"&&<>
+      <svg className="scene-art scene-forest" viewBox="0 0 260 145"><path d="M15 145V45L36 13L58 45V145 M55 145V66L77 35L98 66V145 M178 145V55L200 18L222 55V145 M215 145V78L236 48L258 78V145" className="forest-tree"/><path d="M0 126Q45 105 88 125T175 124T260 120" className="forest-ground"/></svg><i className="firefly firefly-one"/><i className="firefly firefly-two"/><i className="firefly firefly-three"/><span className="scene-caption">UN CUENTO ENTRE SOMBRAS</span>
+    </>}
+    {theme==="prehistoric"&&<>
+      <svg className="scene-art scene-prehistoric" viewBox="0 0 280 145"><path d="M0 125L45 68L81 100L127 30L176 94L211 59L280 125Z" className="prehistoric-mountains"/><path d="M102 30L127 13L151 30" className="volcano-smoke"/><path d="M126 32L118 59L132 55L126 78L148 47L136 50L143 33Z" className="volcano-lava"/><g className="footprints"><ellipse cx="196" cy="112" rx="6" ry="10"/><ellipse cx="215" cy="126" rx="6" ry="10"/><ellipse cx="238" cy="113" rx="6" ry="10"/></g></svg><span className="scene-caption">MESOZOIC ERA · FIELD GUIDE</span>
+    </>}
+    {(theme==="reading-light"||theme==="clip-light")&&<>
+      <span className="lamp-halo"/><svg className="scene-art scene-lamp" viewBox="0 0 250 145"><path d={theme==="reading-light"?"M120 130L144 87L118 49L145 18":"M55 130L92 102L103 55L155 30"} className="lamp-arm"/><path d={theme==="reading-light"?"M132 12L166 20L151 47L119 39Z":"M141 16L179 24L164 46L132 38Z"} className="lamp-shade"/><path d="M110 130H166" className="lamp-base"/><path d="M116 45L180 66L203 116L88 116Z" className="lamp-beam"/></svg><span className="scene-caption">{theme==="reading-light"?"READING MODE · TIMER ON":"FLEX ARM · 360° LIGHT"}</span>
+    </>}
+    {theme==="whale"&&null}
+    {theme==="strength"&&<>
+      <svg className="scene-art scene-strength" viewBox="0 0 280 130"><path d="M25 47V83 M42 35V95 M57 25V105 M223 25V105 M238 35V95 M255 47V83 M57 65H223" className="barbell"/><circle cx="140" cy="65" r="37" className="strength-ring"/><path d="M140 43V87 M118 65H162" className="strength-cross"/></svg><span className="scene-caption">TRAINING · 8 IN 1</span>
+    </>}
+    {theme==="stoic"&&<>
+      <svg className="scene-art scene-stoic" viewBox="0 0 240 145"><path d="M120 123C64 102 43 60 55 22C92 30 114 66 120 123 M120 123C176 102 197 60 185 22C148 30 126 66 120 123" className="laurel"/><path d="M120 123V24" className="laurel-stem"/></svg><span className="scene-caption">STOIC PHILOSOPHY · SENECA</span>
+    </>}
+    {theme==="philosophy"&&<>
+      <svg className="scene-art scene-quill" viewBox="0 0 240 145"><path d="M76 126Q100 85 157 18Q179 5 199 16Q185 63 115 103L76 126Z" className="quill-feather"/><path d="M76 126L162 42 M90 108L87 76 M110 88L119 54 M130 68L151 35" className="quill-lines"/><path d="M48 132H192" className="quill-ink"/></svg><span className="scene-caption">THINK · QUESTION · REASON</span>
+    </>}
+    {theme==="calm"&&<>
+      <span className="calm-orbit calm-orbit--one"/><span className="calm-orbit calm-orbit--two"/><span className="calm-orbit calm-orbit--three"/><span className="scene-caption">PAUSA · RESPIRA · CONTINÚA</span>
+    </>}
+  </span>;
 }
 
 function isProduct(value:unknown):value is Product {
@@ -235,7 +301,7 @@ export default function App(){
             </div><label className="sort-select"><ListFilter size={14}/><select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Ordenar"><option value="featured">Orden recomendado</option><option value="newest">Más recientes</option><option value="low">Precio: menor a mayor</option><option value="high">Precio: mayor a menor</option></select></label></div>
             <AnimatePresence>{filters&&<motion.div className="advanced-filters" initial={{opacity:0,height:0}} animate={{opacity:1,height:"auto"}} exit={{opacity:0,height:0}}><label>Prioridad<select value={priority} onChange={e=>setPriority(e.target.value as Priority|"all")}><option value="all">Todas</option><option value="high">Alta</option><option value="medium">Media</option><option value="low">Baja</option></select></label><label>Estado<select value={status} onChange={e=>setStatus(e.target.value as Status|"all")}><option value="all">Todos</option><option value="pending">Pendiente</option><option value="owned">Conseguido</option><option value="discarded">Descartado</option></select></label><button className="clear-filters" onClick={()=>{setPriority("all");setStatus("all");}}>Limpiar filtros</button></motion.div>}</AnimatePresence>
             {filtered.length?<div className="product-grid">{filtered.map((p,i)=><motion.article className={`product-card product-card--${p.accent} product-card--theme-${productTheme(p)}`} key={p.id} layout initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.25,delay:i*.03}}>
-              <button className="card-open" onClick={()=>open(p.id)}><ProductVisual product={p} className="card-image"/><span className="card-content"><span className="card-topline"><span>{p.category}</span><span className="card-badges">{discount(p)>0&&<b>-{discount(p)}%</b>}<i>{p.status==="owned"?"Conseguido":p.status==="discarded"?"Descartado":"Pendiente"}</i></span></span><span className="card-copy"><strong>{p.title}</strong><span className="card-store">{p.store}</span><span className="card-description">{p.description}</span></span><span className="card-bottom"><span className="card-price">{price(p.price)}{p.originalPrice&&<del>{price(p.originalPrice)}</del>}</span><span className="card-shipping">{p.shipping||"Envío por confirmar"}</span><span className="card-arrow"><ArrowUpRight size={16}/></span></span></span></button>
+              <button className="card-open" onClick={()=>open(p.id)}><ProductVisual product={p} className="card-image"/><ProductScene product={p}/><span className="card-content"><span className="card-topline"><span>{p.category}</span><span className="card-badges">{discount(p)>0&&<b>-{discount(p)}%</b>}<i>{p.status==="owned"?"Conseguido":p.status==="discarded"?"Descartado":"Pendiente"}</i></span></span><span className="card-copy"><strong>{p.title}</strong><span className="card-store">{p.store}</span><span className="card-description">{p.description}</span></span><span className="card-bottom"><span className="card-price">{price(p.price)}{p.originalPrice&&<del>{price(p.originalPrice)}</del>}</span><span className="card-shipping">{p.shipping||"Envío por confirmar"}</span><span className="card-arrow"><ArrowUpRight size={16}/></span></span></span></button>
               <button className="card-share" onClick={()=>void share(p)} aria-label="Compartir producto"><Share2 size={14}/></button>
             </motion.article>)}</div>:<div className="empty-state"><Search size={24}/><h3>No encontramos resultados</h3><p>Prueba otra palabra o limpia los filtros.</p><button className="text-button" onClick={()=>{setQuery("");setCategory("Todo");setCollection(null);setStatus("all");setPriority("all");}}>Limpiar búsqueda <ArrowRight size={15}/></button></div>}
           </section>
