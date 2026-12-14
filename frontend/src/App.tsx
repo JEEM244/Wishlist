@@ -61,11 +61,11 @@ function readProducts():Product[]{
 }
 
 function encodeSharedProduct(product:Product):string {
-  const publicProduct={...product,notes:"",collections:[],status:"pending" as Status,priority:"medium" as Priority,featured:false};
+  const publicProduct={...product,notes:"",collections:[],status:"pending" as Status,priority:"medium" as Priority,featured:false,images:product.images.slice(0,4),description:product.description.slice(0,1500),specs:product.specs.slice(0,20)};
   const bytes=new TextEncoder().encode(JSON.stringify(publicProduct));
   let binary="";
   bytes.forEach((byte)=>{binary+=String.fromCharCode(byte);});
-  return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
 function ProductVisual({product,className=""}:{product:Product;className?:string}){
   return <div className={`product-image product-image--${product.accent} ${className}`}>{product.images[0]?<img src={product.images[0]} alt={product.title} loading="lazy" onError={e=>{e.currentTarget.style.display="none";}}/>:<Sparkles size={30}/>}<span className="image-index">{String(product.images.length).padStart(2,"0")} IMG</span></div>;
@@ -121,6 +121,7 @@ export default function App(){
   async function share(p:Product){
     const encoded=encodeSharedProduct(p);
     const url=`${location.origin}${location.pathname}#producto=${encoded}`;
+    if(url.length>7500){setToast("La ficha es demasiado grande para compartir como enlace");return;}
     try {
       if(navigator.share) await navigator.share({title:p.title,text:"Mira este producto de mi Wishlist.",url});
       else if(navigator.clipboard){await navigator.clipboard.writeText(url);setToast("Enlace de producto copiado");}
