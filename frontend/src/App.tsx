@@ -269,8 +269,8 @@ export default function App(){
               <div className="hero-actions"><button className="primary-button" onClick={()=>open(featured.id)}>Explorar destacado <ArrowUpRight size={16}/></button><button className="text-button" onClick={()=>setView("collections")}>Ver colecciones <ArrowRight size={15}/></button></div>
               <div className="hero-meta"><span><Bookmark size={14}/>{products.length} objetos guardados</span><span className="meta-divider"/><span><Clock3 size={14}/>Actualizado recientemente</span></div>
             </div>
-            <div className="hero-art"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-art-caption"><span>DESTACADO / 001</span><span>01 — {String(products.length).padStart(2,"0")}</span></div>
-              <button className="hero-product" onClick={()=>open(featured.id)}><ProductVisual product={featured}/><span className="hero-product-info"><span>{featured.category}</span><strong>{featured.title}</strong><b>{price(featured.price)}</b></span><span className="hero-open"><ArrowUpRight size={18}/></span></button><div className="hero-side-label">CURATED FOR YOU</div>
+            <div className={`hero-art hero-art--${productTheme(featured)}`}><ProductScene product={featured}/><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-art-caption"><span>DESTACADO / 001</span><span>01 — {String(products.length).padStart(2,"0")}</span></div>
+              <button className={`hero-product hero-product--${productTheme(featured)}`} onClick={()=>open(featured.id)}><ProductVisual product={featured}/><span className="hero-product-info"><span>{featured.category}</span><strong>{featured.title}</strong><b>{price(featured.price)}</b></span><span className="hero-open"><ArrowUpRight size={18}/></span></button><div className="hero-side-label">CURATED FOR YOU</div>
             </div><div className="hero-footnote"><span>W / 01</span><span>HECHO PARA GUARDAR LO QUE TE INSPIRA</span><span>DESDE 2026</span></div>
           </section>}
 
