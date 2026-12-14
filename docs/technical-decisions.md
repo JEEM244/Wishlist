@@ -1,35 +1,34 @@
-# Decisiones técnicas iniciales
+# Decisiones técnicas de Wishlist
 
-## Arquitectura
+## Arquitectura elegida
+
+Wishlist se mantendrá como una aplicación estática y local-first:
 
 - **Frontend:** React + TypeScript + Vite.
-- **Estilos:** Tailwind CSS 4 como base y CSS propio para identidad visual, temas y efectos.
-- **Componentes:** piezas propias pequeñas; integrar shadcn/ui y otros proyectos de código abierto cuando aporten valor real.
-- **Animaciones:** Motion para interacciones y transiciones. Respetar `prefers-reduced-motion`.
-- **Backend:** ASP.NET Core en .NET 10 LTS.
-- **Persistencia prevista:** SQL Server mediante Entity Framework Core 10.
-- **Despliegue previsto:** compilar React y servir los archivos estáticos desde el mismo sitio ASP.NET, evitando necesitar dos sitios distintos.
+- **Estilos:** Tailwind CSS 4 y CSS propio para la identidad visual, los temas y los efectos.
+- **Componentes:** componentes propios y pequeñas bibliotecas de código abierto cuando aporten valor real.
+- **Animaciones:** Motion, respetando `prefers-reduced-motion`.
+- **Iconos:** Lucide.
+- **Persistencia local:** `localStorage` del navegador.
+- **Respaldos:** exportación e importación manual de JSON.
+- **Hosting:** GitHub Pages para servir los archivos estáticos.
 
-## Por qué .NET 10
+## Por qué no hay cuenta, backend ni base de datos
 
-Se eligió .NET 10 por ser una versión LTS activa y más estable como base de largo plazo que una versión STS recién publicada.
+El objetivo es mantener el costo en cero y reducir mantenimiento. Una wishlist personal no requiere autenticar usuarios ni operar un servidor si los datos solo necesitan vivir en el navegador del propietario.
 
-## Por qué SQL Server
+## Consecuencias y límites
 
-El proveedor gratuito considerado ofrece una base de datos SQL Server, además de PostgreSQL y MySQL. SQL Server se integra directamente con Entity Framework Core. La decisión se puede revisar si el proveedor elegido cambia sus condiciones o si aparece una alternativa gratuita más conveniente.
+- Los datos se guardan en el navegador y dispositivo donde se editan.
+- No existe sincronización automática entre dispositivos ni entre visitantes.
+- Borrar los datos del sitio desde el navegador puede eliminar la lista. La exportación JSON permite crear respaldos manuales.
+- Los enlaces de productos incluyen una copia de la información pública de esa ficha en el fragmento de URL. Las notas personales se excluyen. Cualquier persona con el enlace puede ver la información incluida.
+- No hay privacidad por cuenta, permisos de edición multiusuario ni colecciones privadas alojadas en servidor.
+- Las imágenes se referencian por URL externa; el respaldo JSON no descarga ni incorpora los archivos originales.
+- Las colecciones seguirán siendo locales y su administración avanzada se implementará en el frontend.
 
-## Estado real de la primera entrega
+## Publicación
 
-- La interfaz permite explorar productos, buscar, filtrar, ordenar, abrir fichas, actualizar estado/prioridad/notas, agregar productos y eliminar productos.
-- Los datos de la interfaz se guardan en el almacenamiento local del navegador.
-- Los datos iniciales son ejemplos, no precios ni existencias verificados.
-- La API incluye un endpoint de salud y los modelos de datos iniciales. Todavía no hay endpoints de administración, autenticación, migraciones ni sincronización con SQL Server.
-- La importación desde enlaces es una referencia manual por ahora; no se extrae información de las tiendas.
-- La vista 360° queda reservada para productos que tengan una secuencia real de imágenes.
-- El historial, restauración, respaldos automáticos, notificaciones por correo y estadísticas de visitantes aún no están implementados.
+El repositorio público se publica con GitHub Pages y GitHub Actions. Vite usa `/Wishlist/` como base en compilaciones de producción y `/` durante el desarrollo local.
 
-## Alojamiento gratuito considerado
-
-La página del plan gratuito de MonsterASP.NET anuncia un sitio, 5 GB de almacenamiento web, 256 MB de RAM y una base de datos de 1 GB. También informa que el tráfico es limitado, que el plan gratis no incluye copias automáticas diarias ni correo saliente y que HTTPS requiere solicitar activación. Son condiciones del proveedor que deben confirmarse al crear la cuenta y antes de publicar.
-
-El alojamiento gratuito se presenta como entorno de prueba y aprendizaje, no como garantía de disponibilidad para producción.
+GitHub Pages está disponible con GitHub Free en repositorios públicos. La página publicada es pública y está sujeta a los límites y condiciones oficiales del servicio. No se debe tratar como almacenamiento privado ni como plataforma de transacciones.
