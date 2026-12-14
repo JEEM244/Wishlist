@@ -3,10 +3,9 @@
 ## Requisitos
 
 - Node.js compatible con Vite 8 (Node 20.19+ o 22.12+).
-- .NET SDK 10.
 - Git.
 
-## Ejecutar el frontend
+## Ejecutar localmente
 
 Desde la raíz del repositorio:
 
@@ -18,38 +17,31 @@ npm run dev
 
 Vite mostrará la dirección local (normalmente http://localhost:5173).
 
-## Comprobar el backend
+## Compilar para producción
 
-En otra terminal, desde la raíz:
-
-```powershell
-dotnet restore backend/Wishlist.Api/Wishlist.Api.csproj
-dotnet run --project backend/Wishlist.Api/Wishlist.Api.csproj
-```
-
-El endpoint de comprobación es `/api/health`.
-
-## Preparar una publicación con un solo sitio
-
-Desde la raíz del repositorio:
+Desde `frontend`:
 
 ```powershell
-./scripts/publish-frontend.ps1
-dotnet publish backend/Wishlist.Api/Wishlist.Api.csproj -c Release -o ./publish
+npm run build
+npm run preview
 ```
 
-El script compila React y copia los archivos generados a `backend/Wishlist.Api/wwwroot`. El resultado de `dotnet publish` contiene el backend y la interfaz estática.
+Los archivos listos para publicar se generan en `frontend/dist`.
 
-## Conexión a SQL Server
+## Publicar en GitHub Pages
 
-Configura la cadena mediante una variable de entorno, por ejemplo:
+1. Abre el repositorio `JEEM244/Wishlist`.
+2. Entra en **Settings → Pages**.
+3. En **Build and deployment → Source**, selecciona **GitHub Actions**.
+4. Guarda los cambios.
+5. Cada actualización de `main` compilará y publicará la web mediante el workflow `.github/workflows/deploy.yml`.
 
-```powershell
-$env:ConnectionStrings__Wishlist = "Server=...;Database=...;User Id=...;Password=...;Encrypt=True;TrustServerCertificate=False"
-```
+La dirección prevista es `https://jeem244.github.io/Wishlist/`.
 
-No guardes credenciales reales en GitHub. Usa las variables seguras del panel de alojamiento.
+## Datos, privacidad y respaldos
 
-## Nota sobre los datos
-
-La interfaz actual es una demostración local. Los productos nuevos, cambios de estado y notas quedan guardados en el navegador actual. No se sincronizan con el servidor hasta implementar autenticación, endpoints CRUD y migraciones de base de datos.
+- Los productos se guardan en `localStorage` del navegador actual.
+- Borrar los datos del sitio desde el navegador puede borrar también la Wishlist. Exporta respaldos JSON con regularidad.
+- Para mover los productos a otro dispositivo, usa **Administrar → Exportar respaldo** y luego **Restaurar JSON** en el otro navegador.
+- Compartir un producto genera un enlace que contiene sus datos visibles. Las notas personales se excluyen del enlace.
+- No hay cuenta, servidor, sincronización entre dispositivos, permisos privados ni respaldo automático.
