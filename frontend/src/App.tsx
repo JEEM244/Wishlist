@@ -45,6 +45,19 @@ const storageKey="wishlist.products.v2";
 const price=(value:number)=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:2}).format(value);
 const discount=(p:Product)=>p.originalPrice&&p.originalPrice>p.price?Math.round((1-p.price/p.originalPrice)*100):0;
 
+function productTheme(p:Product):string {
+  const id=p.id.toLowerCase();
+  const title=p.title.toLowerCase();
+  if(id.includes("fan")||title.includes("gamer")||title.includes("ventilador")) return "gaming";
+  if(id.includes("cable")||title.includes("usb")||title.includes("cable")) return "connect";
+  if(p.category==="Maker"||title.includes("rfid")||title.includes("arduino")) return "maker";
+  if(p.category==="Escritorios"||title.includes("escritorio")) return "workspace";
+  if(p.category==="Lectura"||title.includes("libro")||title.includes("moby")||title.includes("jurassic")||title.includes("macario")) return "library";
+  if(p.category==="Iluminación"||title.includes("luz led")||title.includes("lámpara")) return "glow";
+  if(p.category==="Entrenamiento"||title.includes("gym")||title.includes("barra")) return "training";
+  return "studio";
+}
+
 function isProduct(value:unknown):value is Product {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
@@ -221,7 +234,7 @@ export default function App(){
               <button className="filter-chip advanced-chip" onClick={()=>setFilters(v=>!v)}><Filter size={13}/> Filtros <ChevronDown size={13}/></button>
             </div><label className="sort-select"><ListFilter size={14}/><select value={sort} onChange={e=>setSort(e.target.value)} aria-label="Ordenar"><option value="featured">Orden recomendado</option><option value="newest">Más recientes</option><option value="low">Precio: menor a mayor</option><option value="high">Precio: mayor a menor</option></select></label></div>
             <AnimatePresence>{filters&&<motion.div className="advanced-filters" initial={{opacity:0,height:0}} animate={{opacity:1,height:"auto"}} exit={{opacity:0,height:0}}><label>Prioridad<select value={priority} onChange={e=>setPriority(e.target.value as Priority|"all")}><option value="all">Todas</option><option value="high">Alta</option><option value="medium">Media</option><option value="low">Baja</option></select></label><label>Estado<select value={status} onChange={e=>setStatus(e.target.value as Status|"all")}><option value="all">Todos</option><option value="pending">Pendiente</option><option value="owned">Conseguido</option><option value="discarded">Descartado</option></select></label><button className="clear-filters" onClick={()=>{setPriority("all");setStatus("all");}}>Limpiar filtros</button></motion.div>}</AnimatePresence>
-            {filtered.length?<div className="product-grid">{filtered.map((p,i)=><motion.article className={`product-card product-card--${p.accent}`} key={p.id} layout initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.25,delay:i*.03}}>
+            {filtered.length?<div className="product-grid">{filtered.map((p,i)=><motion.article className={`product-card product-card--${p.accent} product-card--theme-${productTheme(p)}`} key={p.id} layout initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.25,delay:i*.03}}>
               <button className="card-open" onClick={()=>open(p.id)}><ProductVisual product={p} className="card-image"/><span className="card-content"><span className="card-topline"><span>{p.category}</span><span className="card-badges">{discount(p)>0&&<b>-{discount(p)}%</b>}<i>{p.status==="owned"?"Conseguido":p.status==="discarded"?"Descartado":"Pendiente"}</i></span></span><span className="card-copy"><strong>{p.title}</strong><span className="card-store">{p.store}</span><span className="card-description">{p.description}</span></span><span className="card-bottom"><span className="card-price">{price(p.price)}{p.originalPrice&&<del>{price(p.originalPrice)}</del>}</span><span className="card-shipping">{p.shipping||"Envío por confirmar"}</span><span className="card-arrow"><ArrowUpRight size={16}/></span></span></span></button>
               <button className="card-share" onClick={()=>void share(p)} aria-label="Compartir producto"><Share2 size={14}/></button>
             </motion.article>)}</div>:<div className="empty-state"><Search size={24}/><h3>No encontramos resultados</h3><p>Prueba otra palabra o limpia los filtros.</p><button className="text-button" onClick={()=>{setQuery("");setCategory("Todo");setCollection(null);setStatus("all");setPriority("all");}}>Limpiar búsqueda <ArrowRight size={15}/></button></div>}
