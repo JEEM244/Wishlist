@@ -141,7 +141,7 @@
 .scene-asset--dino-forest{width:52%;height:87%;right:0;bottom:0;object-fit:cover;opacity:.48;image-rendering:pixelated}
 .scene-asset--dino-grass{width:56%;height:40%;right:-2%;bottom:-7%;object-fit:cover;opacity:.7;image-rendering:pixelated}
 .scene-asset--dino-frame{width:145px;height:145px;right:15%;bottom:10%;object-fit:contain;image-rendering:pixelated;animation:dino-step 1.25s steps(2,end) infinite}
-.scene-asset--dino-frame--two{animation-delay:.6s;opacity:0;animation-name:dino-step-reverse}
+.scene-asset--dino-frame.dino-frame--two{animation-delay:.6s;opacity:0;animation-name:dino-step-reverse}
 .scene-asset--bookcase{width:190px;height:180px;right:0;bottom:-19px;object-fit:contain;opacity:.38}
 .scene-asset--book-stack{width:110px;height:115px;right:21%;bottom:1px;opacity:.72;animation:asset-float 6s ease-in-out infinite}
 .scene-asset--book-lamp{width:95px;height:115px;right:5%;top:0;opacity:.34;animation:asset-sway 5s ease-in-out infinite}
